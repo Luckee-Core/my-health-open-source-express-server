@@ -1,1 +1,0 @@
-export { createFeedLogsRouter } from './router';
