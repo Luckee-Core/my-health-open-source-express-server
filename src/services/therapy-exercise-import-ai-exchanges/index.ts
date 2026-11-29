@@ -1,1 +1,0 @@
-export { createTherapyExerciseImportAiExchangesRouter } from './router';

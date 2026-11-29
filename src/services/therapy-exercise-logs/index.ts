@@ -1,1 +1,0 @@
-export { createTherapyExerciseLogsRouter } from './router';

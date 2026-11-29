@@ -1,1 +1,0 @@
-export { createSpeechTherapyConsumptionRouter } from './router';

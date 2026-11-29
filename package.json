@@ -19,15 +19,13 @@
     "build:watch": "tsc --watch"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "adm-zip": "^0.6.0",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
     "express": "^5.2.1",
     "fast-xml-parser": "^5.10.0",
     "multer": "^2.2.0",
-    "pg": "^8.16.3",
-    "sharp": "^0.35.4"
+    "pg": "^8.16.3"
   },
   "devDependencies": {
     "@types/adm-zip": "^0.5.8",
