@@ -35,17 +35,19 @@ BEFORE implementing ANY feature, you MUST:
 
 ## Data layer (`src/data/{table}/`)
 
-- MUST place **only** database CRUD in `src/data/{table}/` — **one folder per table**.
-- MUST keep **one CRUD function per file** with JSDoc.
+- MUST place **only** storage-invoke wrappers in `src/data/{table}/` — **one folder per table**, one wrapper per storage operation, same name.
+- MUST keep **one wrapper per file** with JSDoc.
 - MUST NOT put model types in `src/data/` — use `src/model/{entity}.ts`.
 - MUST NOT put business rules, HTTP, or orchestration in `src/data/`.
 - NEVER inline queries in handlers or `processX()` — call data functions instead.
 
 ## Managed clients
 
-- MUST use `getManagedPgPool()`; NEVER `new Pool()` in handlers, services, or data code.
-- MUST initialize managed pool once at startup via `initializeManagedPgPool()`; null-check before use → `500`.
-- MUST read `DATABASE_URL` from env (server only — never in `NEXT_PUBLIC_*`).
+- This API has **no database**. Postgres belongs to the storage repo; `src/data/{table}/` files are same-name wrappers that call `invokeCanonicalDataOperation(client, '<name>', [args])`.
+- MUST get the client via `requireDataClient(res)` in handlers (`getManagedCanonicalDataClient()` underneath) and pass it into `processX()` and data wrappers; NEVER import `pg`.
+- New storage operations go in the storage repo first (data function + registry), then a wrapper here with the same name.
+- Multi-table writes that must be atomic are one storage transaction (storage ADR 014); never chain several invokes and hope.
+- Storage secrets (`STORAGE_SECRET`, `DISPATCHER_GATE_SECRET`) are server only — never in `NEXT_PUBLIC_*`.
 
 ## Logging
 

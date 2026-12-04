@@ -47,6 +47,9 @@ Entity HTTP routers live in `src/services/{entity}/`. `src/data/{entity}/` holds
 | `STORAGE_URL`, `STORAGE_SECRET` | Direct mode | Storage origin + its `STORAGE_DISPATCHER_SECRET` (injected when the dispatcher spawns this API) |
 | `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_GATE_SECRET` | Gateway mode | Studio main gateway, `my-health`, gate client secret |
 | `CANONICAL_DATA_REQUEST_TIMEOUT_MS` | No | Storage call timeout (default 10000) |
+| `SPEECH_GATEWAY_PROJECT_ID` | No | Gateway project for speech reads (default `speech-therapy-tracker`) |
+| `SPEECH_API_URL` | No | Local dev: read a speech API directly |
+| `SPEECH_READ_TIMEOUT_MS` | No | Speech read timeout (default 30000) |
 | `CORS_ORIGINS` | No | Future: comma-separated browser origins |
 
 ## 3. HTTP routing map
@@ -93,7 +96,13 @@ Each entity supports `GET /`, `POST /`, `PATCH /:id`, `DELETE /:id` under `/api/
 | `GET` | `/api/data/health-imports` | — | Import history |
 | `GET` | `/api/data/health-imports/:id` | — | One import metadata |
 
-PDF bytes inside a zip are ignored in v1 (XML is source of truth). See ADR 011.
+PDF bytes inside a zip are ignored in v1 (XML is source of truth). See ADR 011. The commit runs in one storage transaction (`commitHealthImport`, storage ADR 014).
+
+### Speech (read-only)
+
+| Method | Path | Body | Notes |
+|--------|------|------|-------|
+| `GET` | `/api/data/speech/today?date=YYYY-MM-DD` | — | GETs the speech API's `therapy-exercises`, `therapy-exercise-logs?log_date=`, `feed-logs`, `feed-formulas` (only these four; through the gateway or `SPEECH_API_URL`). Returns raw rows, or `data: null, unavailable: true` when speech is down |
 
 Aggregator: `src/services/my-health-data-service/router.ts`.
 

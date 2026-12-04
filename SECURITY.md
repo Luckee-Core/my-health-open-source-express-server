@@ -43,12 +43,11 @@ This project is a **self-hosted health data API** whose data lives in a separate
 | Variable | Exposure |
 |----------|----------|
 | `STORAGE_SECRET`, `DISPATCHER_GATE_SECRET` | Server only — never in web `NEXT_PUBLIC_*` |
-| `PG_POOL_MAX` | Server only |
 | `PORT`, `NODE_ENV` | Server only |
 
 ## Best practices for operators
 
 1. Bind to `127.0.0.1` or firewall the port when running locally.
 2. Never commit `.env` or paste storage or gate secrets into issues or READMEs.
-3. Use least-privilege Postgres roles if you add multi-user auth later.
+3. Keep the storage server bound to loopback; only the API (direct) or the project dispatcher should reach it.
 4. Enable GitHub private vulnerability reporting on the public repo.

@@ -35,12 +35,12 @@ Database access must stay isolated from HTTP handlers and business logic. **`src
 - Calling `processX()` or handlers
 - AI / external API calls
 
-### 4) Postgres pool contract
+### 4) Data client contract (storage split, see ADR 009)
 
-1. Every data function accepts `Pool` (from `pg`) as the first parameter.
-2. No `new Pool()` in data, services, or handlers.
-3. Handlers get the pool via `requirePgPool()` / `getManagedPgPool()`, pass into `processX()`, then into data functions.
-4. Null managed pool → HTTP `500`.
+1. Every data function accepts `CanonicalDataClient` as the first parameter and calls the storage operation of the same name.
+2. No `pg` import anywhere in this repo; SQL lives in my-health-storage-express-server.
+3. Handlers get the client via `requireDataClient(res)`, pass it into `processX()`, then into data functions.
+4. Missing client config → HTTP `500` naming the missing env vars.
 
 ### 5) Service layer (`src/services/{feature}/`)
 
@@ -81,35 +81,32 @@ src/
 ### Data (`src/data/users/get-user-by-id.ts`)
 
 ```ts
-import type { Pool } from 'pg';
 import type { UserRow } from '../../model/user';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
- * Fetches one user row by ID.
+ * Fetches one user row by ID (storage operation `getUserById`).
  */
-export async function getUserById(
-  pool: Pool,
+export const getUserById = async (
+  client: CanonicalDataClient,
   userId: string,
-): Promise<UserRow | null> {
-  const result = await pool.query<UserRow>(
-    'SELECT * FROM users WHERE id = $1',
-    [userId],
-  );
-  return result.rows[0] ?? null;
-}
+): Promise<UserRow | null> =>
+  invokeCanonicalDataOperation<UserRow | null>(client, 'getUserById', [userId]);
 ```
+
+The SQL itself lives in the storage repo's `src/data/users/get-user-by-id.ts`, under the same name.
 
 ### Business logic (`src/services/users/process-get-user.ts`)
 
 ```ts
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getUserById } from '../../data/users/get-user-by-id';
 
 /**
  * Loads a user for GET /users/:id.
  */
-export async function processGetUser(pool: Pool, userId: string) {
-  const user = await getUserById(pool, userId);
+export async function processGetUser(client: CanonicalDataClient, userId: string) {
+  const user = await getUserById(client, userId);
   if (!user) throw new Error('User not found');
   return user;
 }
@@ -119,22 +116,22 @@ export async function processGetUser(pool: Pool, userId: string) {
 
 ```ts
 import type { Request, Response } from 'express';
-import { requirePgPool, sendSuccess, sendHandlerError } from '../../../utils/http';
+import { requireDataClient, sendSuccess, sendHandlerError } from '../../../utils/http';
 import { processGetUser } from '../process-get-user';
 
 /**
  * Handles GET /users/:id.
  */
 export async function getUserHandler(req: Request, res: Response) {
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
   try {
     const { id } = req.params;
     if (!id) {
       return res.status(400).json({ success: false, error: 'Missing id' });
     }
     console.log('📥 GET /users/:id', { id });
-    const user = await processGetUser(pool, id);
+    const user = await processGetUser(client, id);
     sendSuccess(res, user);
   } catch (error) {
     sendHandlerError(res, error, 'GET /users/:id');
@@ -144,11 +141,12 @@ export async function getUserHandler(req: Request, res: Response) {
 
 ## ❌ Incorrect examples
 
-### Inline query in `processX` (not allowed)
+### SQL or `pg` in this repo (not allowed)
 
 ```ts
 // src/services/users/process-get-user.ts
-export async function processGetUser(pool, userId: string) {
+import { Pool } from 'pg'; // ❌ SQL belongs in the storage repo
+export async function processGetUser(pool: Pool, userId: string) {
   const result = await pool.query('SELECT * FROM users WHERE id = $1', [userId]); // ❌
   return data;
 }

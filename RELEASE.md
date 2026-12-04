@@ -26,5 +26,5 @@ git push origin v0.1.0
 
 | Repo | Tag | Notes |
 |------|-----|-------|
-| my-health-open-source-express-server | v1.0.0 | API + local Postgres + `GET /api-docs.json` |
+| my-health-open-source-express-server | v1.0.0 | API (data via my-health-storage-express-server) + `GET /api-docs.json` |
 | my-health-open-source | v0.1.0 | Web + landing + `/docs/api` |

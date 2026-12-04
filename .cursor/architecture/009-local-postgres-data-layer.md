@@ -2,6 +2,8 @@
 
 ## Status
 
+**Superseded — 2026-12-03.** The API no longer holds a pool or `DATABASE_URL`. Schema and CRUD moved to [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server); this repo calls `POST /api/storage/v1/invoke` through `src/services/canonical-data-client/` (direct: `STORAGE_URL` + `STORAGE_SECRET`; gateway: `MAIN_GATEWAY_URL` + `MAIN_GATEWAY_PROJECT_ID` + `DISPATCHER_GATE_SECRET`). Kept for history.
+
 Accepted — 2026-06-27
 
 ## Context

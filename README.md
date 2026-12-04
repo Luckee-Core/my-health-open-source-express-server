@@ -103,6 +103,8 @@ Everything under `/api/data`. Each entity: `GET /`, `POST /`, `PATCH /:id`, `DEL
 
 Import: `POST /api/data/health-imports/preview` (multipart), `POST /api/data/health-imports/commit` (JSON `{ previewId }`).
 
+Speech (read-only, from the Speech Therapy Tracker): `GET /api/data/speech/today?date=YYYY-MM-DD` returns `{ data: { date, exercises, logs, feedLogs, feedFormulas } | null, unavailable, reason }`. It is always `200` for a valid date; `unavailable: true` means the speech project could not be reached.
+
 Health: `GET /` and `GET /api/health`
 
 Aggregator: `src/services/my-health-data-service/router.ts`.
@@ -119,6 +121,9 @@ Aggregator: `src/services/my-health-data-service/router.ts`.
 | `STORAGE_URL`, `STORAGE_SECRET` | Direct mode | — | Storage origin + its secret (injected when the dispatcher spawns this API) |
 | `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_GATE_SECRET` | Gateway mode | — | Studio main gateway, `my-health`, gate client secret |
 | `CANONICAL_DATA_REQUEST_TIMEOUT_MS` | No | `10000` | Storage call timeout |
+| `SPEECH_GATEWAY_PROJECT_ID` | No | `speech-therapy-tracker` | Gateway project for speech reads (reuses `MAIN_GATEWAY_URL` + `DISPATCHER_GATE_SECRET`) |
+| `SPEECH_API_URL` | No | — | Local dev: read a speech API directly instead of the gateway |
+| `SPEECH_READ_TIMEOUT_MS` | No | `30000` | Speech read timeout (covers a cold worker spawn) |
 | `CORS_ORIGINS` | No | — | Not wired in v1; document before public deploy |
 
 Template: [.env.example](./.env.example)

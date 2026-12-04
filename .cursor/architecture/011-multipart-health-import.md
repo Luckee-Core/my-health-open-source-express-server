@@ -33,7 +33,7 @@ Importable rows may carry `source_system`, `source_document_id`, `source_entry_k
 
 - Orchestration in `src/services/health-import/` (`process-preview-*`, `process-commit-*`, `parse/`).
 - Persistence via `src/data/{table}/` upsert helpers (and existing CRUD).
-- Use `pool.connect()` for the commit transaction.
+- The commit is one storage transaction: the API builds the summary and calls `commitHealthImport(client, previewId, summary, sourceSystem)` (storage ADR 014). No `pool.connect()` here.
 
 ## Consequences
 

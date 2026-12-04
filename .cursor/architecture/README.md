@@ -12,7 +12,7 @@ ADRs for **My Health Express** (my-health-open-source-express-server) and Expres
 6. [006 – Logging & error response standards](./006-logging-and-error-response-standards.md) — Emoji logging, response shape.
 7. [007 – Starter template layout](./007-starter-template-layout.md) — Shipped `src/services/` tree.
 8. [008 – API docs catalog](./008-api-docs-catalog.md) — `GET /api-docs.json`, hand-maintained REST catalog for web `/docs/api`.
-9. [009 – Local Postgres data layer](./009-local-postgres-data-layer.md) — `pg` pool + `DATABASE_URL` (not Supabase).
+9. [009 – Local Postgres data layer](./009-local-postgres-data-layer.md) — **superseded**: data now lives in my-health-storage-express-server (canonical data client).
 10. [011 – Multipart upload & C-CDA health import](./011-multipart-health-import.md) — preview/commit, multer memory, draft JSONB, provenance keys.
 11. [012 – Therapy exercises & photo import](./012-therapy-exercises-and-photo-import.md) — speech homework tracking, increment logs, vision preview/commit.
 12. [013 – Three-table AI audit and costs](./013-ai-audit-and-costs.md) — requests/responses/exchanges, `llm_models`, `exchange_table_registry`.

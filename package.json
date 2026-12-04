@@ -1,7 +1,7 @@
 {
   "name": "my-health-open-source-express-server",
   "version": "0.1.0",
-  "description": "Self-hosted health data API — Postgres CRUD for My Health dashboard",
+  "description": "Self-hosted health data API for the My Health dashboard; data lives in my-health-storage-express-server",
   "license": "MIT",
   "repository": {
     "type": "git",
