@@ -17,3 +17,7 @@ export * from './research-note';
 export * from './specialty';
 export * from './symptom-log';
 export * from './vital-sign';
+export * from './therapy-exercise';
+export * from './therapy-exercise-log';
+export * from './feed-log';
+export * from './feed-formula';

@@ -1,0 +1,1 @@
+export { createSpeechRouter } from './router';

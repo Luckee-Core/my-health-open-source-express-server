@@ -11,6 +11,7 @@ import { createHealthImportsRouter } from '../health-imports';
 import { createHospitalsRouter } from '../hospitals';
 import { createInsuranceCoveragesRouter } from '../insurance-coverages';
 import { createLlmModelsRouter } from '../llm-models';
+import { createSpeechRouter } from '../speech';
 import { createMedicalHistoryEventsRouter } from '../medical-history-events';
 import { createMedicationsRouter } from '../medications';
 import { createReferralsRouter } from '../referrals';
@@ -43,5 +44,6 @@ export const createMyHealthDataService = (): Router => {
   router.use('/insurance-coverages', createInsuranceCoveragesRouter());
   router.use('/health-imports', createHealthImportsRouter());
   router.use('/llm-models', createLlmModelsRouter());
+  router.use('/speech', createSpeechRouter());
   return router;
 };
