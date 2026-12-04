@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processUpdateMedication } from '../process-update-medication';
 import type { UpdateMedicationInput } from '../../../model/medication';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const patchMedicationHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/medications/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -23,7 +23,7 @@ export const patchMedicationHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    const updated = await processUpdateMedication(pool, id, req.body as UpdateMedicationInput);
+    const updated = await processUpdateMedication(client, id, req.body as UpdateMedicationInput);
     console.log('✅ PATCH /api/data/medications/:id');
     console.log('📤 PATCH /api/data/medications/:id');
     sendSuccess(res, updated);

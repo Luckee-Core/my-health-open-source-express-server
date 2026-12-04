@@ -9,14 +9,13 @@ Canonical docs moved to **mentorai-server** (shared how-to library):
 | **What `createdb` does / disk layout** | `mentorai-server/data/how-to/on-device-postgres/createdb-and-where-data-lives.md` |
 | **Folder index** | `mentorai-server/data/how-to/on-device-postgres/README.md` |
 
-Quick start (from express-server repo root):
+Quick start (from the [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server) repo root — this API no longer connects to Postgres):
 
 ```bash
 createdb my_health
-export DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/my_health"
-psql "$DATABASE_URL" -f migrations/001_hospitals_specialties_doctors_appointments.sql
-psql "$DATABASE_URL" -f migrations/002_focus_areas_daily_entries.sql
-psql "$DATABASE_URL" -f migrations/003_health_record.sql
+# in storage's .env: DATABASE_URL=postgresql://<you>@127.0.0.1:5432/my_health
+npm run db:apply-migrations
+npm run dev
 ```
 
-Set `DATABASE_URL` in `.env`, then `npm run dev`.
+Then point this API at it with `STORAGE_URL` / `STORAGE_SECRET`.

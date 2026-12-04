@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createDoctor } from '../../data/doctors/create-doctor';
 import type { CreateDoctorInput, Doctor } from '../../model/doctor';
 import { assertHospitalExists, assertSpecialtyExists } from '../../utils/doctors';
@@ -12,7 +12,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a doctor after validating input and foreign keys.
  */
 export const processCreateDoctor = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateDoctorInput,
 ): Promise<Doctor> => {
   const name = input.name?.trim() ?? '';
@@ -20,10 +20,10 @@ export const processCreateDoctor = async (
   if (!input.hospital_id?.trim()) throw new Error('hospital_id is required');
   if (!input.specialty_id?.trim()) throw new Error('specialty_id is required');
 
-  await assertHospitalExists(pool, input.hospital_id);
-  await assertSpecialtyExists(pool, input.specialty_id);
+  await assertHospitalExists(client, input.hospital_id);
+  await assertSpecialtyExists(client, input.specialty_id);
 
-  return createDoctor(pool, {
+  return createDoctor(client, {
     name,
     hospital_id: input.hospital_id,
     specialty_id: input.specialty_id,

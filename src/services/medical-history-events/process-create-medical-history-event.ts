@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createMedicalHistoryEvent } from '../../data/medical-history-events/create-medical-history-event';
 import type {
   CreateMedicalHistoryEventInput,
@@ -24,7 +24,7 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Creates a medical history event after validating input and foreign keys.
  */
 export const processCreateMedicalHistoryEvent = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateMedicalHistoryEventInput,
 ): Promise<MedicalHistoryEvent> => {
   if (!input.event_date?.trim()) throw new Error('event_date is required');
@@ -38,9 +38,9 @@ export const processCreateMedicalHistoryEvent = async (
   }
 
   const eventDate = parseEntryDate(input.event_date);
-  await assertOptionalHealthRecordFks(pool, input);
+  await assertOptionalHealthRecordFks(client, input);
 
-  return createMedicalHistoryEvent(pool, {
+  return createMedicalHistoryEvent(client, {
     event_date: eventDate,
     title,
     category,

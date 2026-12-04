@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateSymptomLogById } from '../../data/symptom-logs/update-symptom-log-by-id';
 import type { SymptomLog, UpdateSymptomLogInput } from '../../model/symptom-log';
 import {
@@ -21,7 +21,7 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Updates a symptom log by id after validating input.
  */
 export const processUpdateSymptomLogById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateSymptomLogInput,
 ): Promise<SymptomLog> => {
@@ -53,7 +53,7 @@ export const processUpdateSymptomLogById = async (
     normalized.focus_area_id = optionalId(input.focus_area_id);
   }
 
-  await assertOptionalHealthRecordFks(pool, { focus_area_id: normalized.focus_area_id });
+  await assertOptionalHealthRecordFks(client, { focus_area_id: normalized.focus_area_id });
 
-  return updateSymptomLogById(pool, id, normalized);
+  return updateSymptomLogById(client, id, normalized);
 };

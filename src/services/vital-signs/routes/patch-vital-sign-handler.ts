@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processUpdateVitalSign } from '../process-update-vital-sign';
 import type { UpdateVitalSignInput } from '../../../model/vital-sign';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const patchVitalSignHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/vital-signs/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -23,7 +23,7 @@ export const patchVitalSignHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const updated = await processUpdateVitalSign(pool, id, req.body as UpdateVitalSignInput);
+    const updated = await processUpdateVitalSign(client, id, req.body as UpdateVitalSignInput);
     console.log('✅ PATCH /api/data/vital-signs/:id');
     console.log('📤 PATCH /api/data/vital-signs/:id');
     sendSuccess(res, updated);

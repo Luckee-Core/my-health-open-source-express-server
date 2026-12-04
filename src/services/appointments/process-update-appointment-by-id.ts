@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getAppointmentById } from '../../data/appointments/get-appointment-by-id';
 import { updateAppointmentById } from '../../data/appointments/update-appointment-by-id';
 import type {
@@ -17,18 +17,18 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates an appointment by id after validating input and foreign keys.
  */
 export const processUpdateAppointmentById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateAppointmentInput,
 ): Promise<Appointment> => {
-  const existing = await getAppointmentById(pool, id);
+  const existing = await getAppointmentById(client, id);
   if (!existing) throw new Error('appointment not found');
 
   const normalized: UpdateAppointmentInput = { ...input };
 
   if (input.doctor_id !== undefined) {
     if (!input.doctor_id.trim()) throw new Error('doctor_id is required');
-    await assertDoctorExists(pool, input.doctor_id);
+    await assertDoctorExists(client, input.doctor_id);
     normalized.doctor_id = input.doctor_id;
   }
   if (input.scheduled_at !== undefined) {
@@ -59,5 +59,5 @@ export const processUpdateAppointmentById = async (
     );
   }
 
-  return updateAppointmentById(pool, id, normalized);
+  return updateAppointmentById(client, id, normalized);
 };

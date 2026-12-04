@@ -3,7 +3,7 @@ import { processUpdateSymptomLogById } from '../process-update-symptom-log-by-id
 import type { UpdateSymptomLogInput } from '../../../model/symptom-log';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchSymptomLogHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/symptom-logs/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -24,7 +24,7 @@ export const patchSymptomLogHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    const updated = await processUpdateSymptomLogById(pool, id, req.body as UpdateSymptomLogInput);
+    const updated = await processUpdateSymptomLogById(client, id, req.body as UpdateSymptomLogInput);
     console.log('✅ PATCH /api/data/symptom-logs/:id');
     console.log('📤 PATCH /api/data/symptom-logs/:id');
     sendSuccess(res, updated);

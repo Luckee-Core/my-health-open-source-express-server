@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 
 import { setupEarlyMiddleware, setupErrorHandling } from './src/services/middleware';
 import {
-  initializeManagedPgPool,
+  initializeManagedCanonicalDataClient,
 } from './src/services/managed';
 import { createHealthRouter } from './src/services/health';
 import { createMyHealthDataService } from './src/services/my-health-data-service';
@@ -24,7 +24,7 @@ const bootstrap = (): express.Application => {
   const app = express();
 
   setupEarlyMiddleware(app);
-  initializeManagedPgPool();
+  initializeManagedCanonicalDataClient();
 
   app.use('/', createHealthRouter());
   app.use('/api/health', createHealthRouter());

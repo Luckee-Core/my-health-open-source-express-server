@@ -1,15 +1,16 @@
-import type { Pool } from 'pg';
+import { getHospitalById } from '../../data/hospitals';
+import type { CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Validates that a hospital id exists.
  */
 export const assertHospitalExists = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   hospitalId: string,
 ): Promise<void> => {
   try {
-    const result = await pool.query('SELECT id FROM hospitals WHERE id = $1', [hospitalId]);
-    if (result.rowCount === 0) {
+    const row = await getHospitalById(client, hospitalId);
+    if (!row) {
       throw new Error('hospital not found');
     }
   } catch (error) {

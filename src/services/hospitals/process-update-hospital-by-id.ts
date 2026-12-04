@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateHospitalById } from '../../data/hospitals/update-hospital-by-id';
 import type { Hospital, UpdateHospitalInput } from '../../model/hospital';
 
@@ -11,7 +11,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates a hospital by id after validating input.
  */
 export const processUpdateHospitalById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateHospitalInput,
 ): Promise<Hospital> => {
@@ -27,5 +27,5 @@ export const processUpdateHospitalById = async (
   if (input.phone !== undefined) normalized.phone = optionalText(input.phone);
   if (input.notes !== undefined) normalized.notes = optionalText(input.notes);
 
-  return updateHospitalById(pool, id, normalized);
+  return updateHospitalById(client, id, normalized);
 };

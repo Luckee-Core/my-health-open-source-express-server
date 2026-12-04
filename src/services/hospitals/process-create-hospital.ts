@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createHospital } from '../../data/hospitals/create-hospital';
 import type { CreateHospitalInput, Hospital } from '../../model/hospital';
 
@@ -11,7 +11,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a hospital after validating input.
  */
 export const processCreateHospital = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateHospitalInput,
 ): Promise<Hospital> => {
   const name = input.name?.trim() ?? '';
@@ -19,7 +19,7 @@ export const processCreateHospital = async (
     throw new Error('name is required');
   }
 
-  return createHospital(pool, {
+  return createHospital(client, {
     name,
     address: optionalText(input.address),
     email: optionalText(input.email),

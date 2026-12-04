@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateReferral } from '../process-create-referral';
 import type { CreateReferralInput } from '../../../model/referral';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,14 +13,14 @@ import {
  */
 export const postReferralHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/referrals');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateReferralInput;
 
 
   try {
-    const created = await processCreateReferral(pool, body);
+    const created = await processCreateReferral(client, body);
     console.log('✅ POST /api/data/referrals');
     console.log('📤 POST /api/data/referrals');
     sendSuccess(res, created);

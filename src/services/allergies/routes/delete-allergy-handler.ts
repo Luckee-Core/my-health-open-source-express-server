@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteAllergy } from '../process-delete-allergy';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -12,8 +12,8 @@ import {
  */
 export const deleteAllergyHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/allergies/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -22,7 +22,7 @@ export const deleteAllergyHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    await processDeleteAllergy(pool, id);
+    await processDeleteAllergy(client, id);
     console.log('✅ DELETE /api/data/allergies/:id');
     console.log('📤 DELETE /api/data/allergies/:id');
     sendSuccess(res, null);

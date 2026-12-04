@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createSymptomLog } from '../../data/symptom-logs/create-symptom-log';
 import type { CreateSymptomLogInput, SymptomLog } from '../../model/symptom-log';
 import {
@@ -21,15 +21,15 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Creates a symptom log after validating input and foreign keys.
  */
 export const processCreateSymptomLog = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateSymptomLogInput,
 ): Promise<SymptomLog> => {
   const name = input.name?.trim() ?? '';
   if (!name) throw new Error('name is required');
 
-  await assertOptionalHealthRecordFks(pool, { focus_area_id: input.focus_area_id });
+  await assertOptionalHealthRecordFks(client, { focus_area_id: input.focus_area_id });
 
-  return createSymptomLog(pool, {
+  return createSymptomLog(client, {
     recorded_at: input.recorded_at?.trim() || undefined,
     name,
     severity: parseSeverity(input.severity),

@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -15,8 +15,8 @@ export const previewHealthImportHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/health-imports/preview');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const file = req.file;
   if (!file?.buffer?.length) {
@@ -25,7 +25,7 @@ export const previewHealthImportHandler = async (
   }
 
   try {
-    const result = await processPreviewHealthImport(pool, {
+    const result = await processPreviewHealthImport(client, {
       filename: file.originalname || 'health-summary.zip',
       buffer: file.buffer,
     });

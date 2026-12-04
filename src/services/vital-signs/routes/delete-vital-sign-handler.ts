@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteVitalSign } from '../process-delete-vital-sign';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -12,8 +12,8 @@ import {
  */
 export const deleteVitalSignHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/vital-signs/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -22,7 +22,7 @@ export const deleteVitalSignHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    await processDeleteVitalSign(pool, id);
+    await processDeleteVitalSign(client, id);
     console.log('✅ DELETE /api/data/vital-signs/:id');
     console.log('📤 DELETE /api/data/vital-signs/:id');
     sendSuccess(res, null);

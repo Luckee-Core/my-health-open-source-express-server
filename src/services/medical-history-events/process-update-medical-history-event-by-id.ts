@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateMedicalHistoryEventById } from '../../data/medical-history-events/update-medical-history-event-by-id';
 import type {
   MedicalHistoryEvent,
@@ -24,7 +24,7 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Updates a medical history event by id after validating input.
  */
 export const processUpdateMedicalHistoryEventById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateMedicalHistoryEventInput,
 ): Promise<MedicalHistoryEvent> => {
@@ -54,7 +54,7 @@ export const processUpdateMedicalHistoryEventById = async (
     normalized.focus_area_id = optionalId(input.focus_area_id);
   }
 
-  await assertOptionalHealthRecordFks(pool, normalized);
+  await assertOptionalHealthRecordFks(client, normalized);
 
-  return updateMedicalHistoryEventById(pool, id, normalized);
+  return updateMedicalHistoryEventById(client, id, normalized);
 };

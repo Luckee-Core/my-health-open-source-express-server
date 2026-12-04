@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createReferral } from '../../data/referrals/create-referral';
 import type { CreateReferralInput, Referral } from '../../model/referral';
 
@@ -6,8 +6,8 @@ import type { CreateReferralInput, Referral } from '../../model/referral';
  * Creates a Referral after light validation.
  */
 export const processCreateReferral = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateReferralInput,
 ): Promise<Referral> => {
-  return createReferral(pool, input);
+  return createReferral(client, input);
 };

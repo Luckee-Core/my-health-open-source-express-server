@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateClinicalNote } from '../process-create-clinical-note';
 import type { CreateClinicalNoteInput } from '../../../model/clinical-note';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postClinicalNoteHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/clinical-notes');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateClinicalNoteInput;
   if (!body?.note_at || (typeof body.note_at === 'string' && !body.note_at.trim())) {
@@ -31,7 +31,7 @@ export const postClinicalNoteHandler = async (req: Request, res: Response): Prom
   }
 
   try {
-    const created = await processCreateClinicalNote(pool, body);
+    const created = await processCreateClinicalNote(client, body);
     console.log('✅ POST /api/data/clinical-notes');
     console.log('📤 POST /api/data/clinical-notes');
     sendSuccess(res, created);

@@ -3,7 +3,7 @@ import { processUpdateResearchNoteById } from '../process-update-research-note-b
 import type { UpdateResearchNoteInput } from '../../../model/research-note';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchResearchNoteHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/research-notes/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -25,7 +25,7 @@ export const patchResearchNoteHandler = async (req: Request, res: Response): Pro
 
   try {
     const updated = await processUpdateResearchNoteById(
-      pool,
+      client,
       id,
       req.body as UpdateResearchNoteInput,
     );

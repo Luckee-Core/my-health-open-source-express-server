@@ -1,15 +1,16 @@
-import type { Pool } from 'pg';
+import { getAppointmentById } from '../../data/appointments';
+import type { CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Validates that an appointment id exists when provided.
  */
 export const assertAppointmentExists = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   appointmentId: string,
 ): Promise<void> => {
   try {
-    const result = await pool.query('SELECT id FROM appointments WHERE id = $1', [appointmentId]);
-    if (result.rowCount === 0) {
+    const row = await getAppointmentById(client, appointmentId);
+    if (!row) {
       throw new Error('appointment not found');
     }
   } catch (error) {

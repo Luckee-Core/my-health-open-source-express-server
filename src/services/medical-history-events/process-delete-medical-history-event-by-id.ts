@@ -1,12 +1,12 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { deleteMedicalHistoryEventById } from '../../data/medical-history-events/delete-medical-history-event-by-id';
 
 /**
  * Deletes a medical history event by id.
  */
 export const processDeleteMedicalHistoryEventById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
 ): Promise<void> => {
-  await deleteMedicalHistoryEventById(pool, id);
+  await deleteMedicalHistoryEventById(client, id);
 };

@@ -1,18 +1,10 @@
-import type { Pool } from 'pg';
 import type { ClinicalResult } from '../../model/clinical-result';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Loads all clinical-results.
  */
-export const getAllClinicalResults = async (pool: Pool): Promise<ClinicalResult[]> => {
-  console.log('💾 getAllClinicalResults');
-  try {
-    const result = await pool.query<ClinicalResult>(
-      'SELECT * FROM clinical_results ORDER BY observed_at DESC NULLS LAST',
-    );
-    return result.rows;
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to load clinical-results: ${message}`);
-  }
-};
+export const getAllClinicalResults = async (
+  client: CanonicalDataClient,
+): Promise<ClinicalResult[]> =>
+  invokeCanonicalDataOperation<ClinicalResult[]>(client, 'getAllClinicalResults', []);

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createDailyEntry } from '../../data/daily-entries/create-daily-entry';
 import type { CreateDailyEntryInput, DailyEntry } from '../../model/daily-entry';
 import { assertFocusAreaExists, parseEntryDate } from '../../utils/daily-entries';
@@ -13,17 +13,17 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a daily entry after validating input and foreign keys.
  */
 export const processCreateDailyEntry = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateDailyEntryInput,
 ): Promise<DailyEntry> => {
   if (!input.focus_area_id?.trim()) throw new Error('focus_area_id is required');
   if (!input.entry_date?.trim()) throw new Error('entry_date is required');
 
   const entryDate = parseEntryDate(input.entry_date);
-  await assertFocusAreaExists(pool, input.focus_area_id);
+  await assertFocusAreaExists(client, input.focus_area_id);
 
   try {
-    return await createDailyEntry(pool, {
+    return await createDailyEntry(client, {
       entry_date: entryDate,
       focus_area_id: input.focus_area_id,
       notes: optionalText(input.notes),

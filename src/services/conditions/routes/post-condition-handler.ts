@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateCondition } from '../process-create-condition';
 import type { CreateConditionInput } from '../../../model/condition';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postConditionHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/conditions');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateConditionInput;
   if (!body?.name || (typeof body.name === 'string' && !body.name.trim())) {
@@ -23,7 +23,7 @@ export const postConditionHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    const created = await processCreateCondition(pool, body);
+    const created = await processCreateCondition(client, body);
     console.log('✅ POST /api/data/conditions');
     console.log('📤 POST /api/data/conditions');
     sendSuccess(res, created);

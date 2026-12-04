@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processUpdateAllergy } from '../process-update-allergy';
 import type { UpdateAllergyInput } from '../../../model/allergy';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const patchAllergyHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/allergies/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -23,7 +23,7 @@ export const patchAllergyHandler = async (req: Request, res: Response): Promise<
   }
 
   try {
-    const updated = await processUpdateAllergy(pool, id, req.body as UpdateAllergyInput);
+    const updated = await processUpdateAllergy(client, id, req.body as UpdateAllergyInput);
     console.log('✅ PATCH /api/data/allergies/:id');
     console.log('📤 PATCH /api/data/allergies/:id');
     sendSuccess(res, updated);

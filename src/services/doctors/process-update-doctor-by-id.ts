@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateDoctorById } from '../../data/doctors/update-doctor-by-id';
 import type { Doctor, UpdateDoctorInput } from '../../model/doctor';
 import { assertHospitalExists, assertSpecialtyExists } from '../../utils/doctors';
@@ -12,7 +12,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates a doctor by id after validating input and foreign keys.
  */
 export const processUpdateDoctorById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateDoctorInput,
 ): Promise<Doctor> => {
@@ -25,12 +25,12 @@ export const processUpdateDoctorById = async (
   }
   if (input.hospital_id !== undefined) {
     if (!input.hospital_id.trim()) throw new Error('hospital_id is required');
-    await assertHospitalExists(pool, input.hospital_id);
+    await assertHospitalExists(client, input.hospital_id);
     normalized.hospital_id = input.hospital_id;
   }
   if (input.specialty_id !== undefined) {
     if (!input.specialty_id.trim()) throw new Error('specialty_id is required');
-    await assertSpecialtyExists(pool, input.specialty_id);
+    await assertSpecialtyExists(client, input.specialty_id);
     normalized.specialty_id = input.specialty_id;
   }
   if (input.notes !== undefined) normalized.notes = optionalText(input.notes);
@@ -38,5 +38,5 @@ export const processUpdateDoctorById = async (
   if (input.phone !== undefined) normalized.phone = optionalText(input.phone);
   if (input.fax !== undefined) normalized.fax = optionalText(input.fax);
 
-  return updateDoctorById(pool, id, normalized);
+  return updateDoctorById(client, id, normalized);
 };

@@ -5,8 +5,8 @@ My Health follows the Luckee open-source governance pack.
 ## This repo
 
 - [Wire contract](./wire-contract.md) — env vars, routes, and pairing with the web app
-- [OSS quickstart](../oss-quickstart.md) — Postgres + Express + web walkthrough
-- [Postgres migrations](../../migrations/) — schema SQL (`001` → `003`, or `setup.sql`)
+- [OSS quickstart](../oss-quickstart.md) — storage + Express + web walkthrough
+- Schema + migrations — [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server)
 - [Local Postgres setup](../how-to/local-postgres-mac.md) — manual Mac install
 
 ## Canonical governance pack

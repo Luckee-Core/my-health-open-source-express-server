@@ -3,7 +3,7 @@ import { processUpdateAppointmentById } from '../process-update-appointment-by-i
 import type { UpdateAppointmentInput } from '../../../model/appointment';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchAppointmentHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/appointments/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -24,7 +24,7 @@ export const patchAppointmentHandler = async (req: Request, res: Response): Prom
   }
 
   try {
-    const updated = await processUpdateAppointmentById(pool, id, req.body as UpdateAppointmentInput);
+    const updated = await processUpdateAppointmentById(client, id, req.body as UpdateAppointmentInput);
     console.log('✅ PATCH /api/data/appointments/:id');
     console.log('📤 PATCH /api/data/appointments/:id');
     sendSuccess(res, updated);

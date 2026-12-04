@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processGetAllFocusAreas } from '../process-get-all-focus-areas';
 import {
-  requirePgPool,
+  requireDataClient,
   sendHandlerError,
   sendSuccess,
 } from '../../../utils/http';
@@ -11,11 +11,11 @@ import {
  */
 export const getFocusAreasHandler = async (_req: Request, res: Response): Promise<void> => {
   console.log('📥 GET /api/data/focus-areas');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processGetAllFocusAreas(pool);
+    const rows = await processGetAllFocusAreas(client);
     console.log('✅ GET /api/data/focus-areas');
     console.log('📤 GET /api/data/focus-areas');
     sendSuccess(res, rows);

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createAllergy } from '../../data/allergies/create-allergy';
 import type { CreateAllergyInput, Allergy } from '../../model/allergy';
 
@@ -6,8 +6,8 @@ import type { CreateAllergyInput, Allergy } from '../../model/allergy';
  * Creates a Allergy after light validation.
  */
 export const processCreateAllergy = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateAllergyInput,
 ): Promise<Allergy> => {
-  return createAllergy(pool, input);
+  return createAllergy(client, input);
 };

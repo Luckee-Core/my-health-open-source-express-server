@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteCondition } from '../process-delete-condition';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -12,8 +12,8 @@ import {
  */
 export const deleteConditionHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/conditions/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -22,7 +22,7 @@ export const deleteConditionHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    await processDeleteCondition(pool, id);
+    await processDeleteCondition(client, id);
     console.log('✅ DELETE /api/data/conditions/:id');
     console.log('📤 DELETE /api/data/conditions/:id');
     sendSuccess(res, null);

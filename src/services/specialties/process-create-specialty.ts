@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createSpecialty } from '../../data/specialties/create-specialty';
 import type { CreateSpecialtyInput, Specialty } from '../../model/specialty';
 
@@ -6,7 +6,7 @@ import type { CreateSpecialtyInput, Specialty } from '../../model/specialty';
  * Creates a specialty after validating input.
  */
 export const processCreateSpecialty = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateSpecialtyInput,
 ): Promise<Specialty> => {
   const name = input.name?.trim() ?? '';
@@ -14,5 +14,5 @@ export const processCreateSpecialty = async (
     throw new Error('name is required');
   }
 
-  return createSpecialty(pool, { name });
+  return createSpecialty(client, { name });
 };

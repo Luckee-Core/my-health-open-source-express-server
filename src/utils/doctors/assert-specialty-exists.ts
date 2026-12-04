@@ -1,15 +1,16 @@
-import type { Pool } from 'pg';
+import { getSpecialtyById } from '../../data/specialties';
+import type { CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Validates that a specialty id exists.
  */
 export const assertSpecialtyExists = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   specialtyId: string,
 ): Promise<void> => {
   try {
-    const result = await pool.query('SELECT id FROM specialties WHERE id = $1', [specialtyId]);
-    if (result.rowCount === 0) {
+    const row = await getSpecialtyById(client, specialtyId);
+    if (!row) {
       throw new Error('specialty not found');
     }
   } catch (error) {

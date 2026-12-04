@@ -15,12 +15,12 @@ Report privately via GitHub Security Advisories on this repository, or email sec
 
 ## Scope
 
-This project is a **self-hosted health data API** backed by on-device Postgres.
+This project is a **self-hosted health data API** whose data lives in a separate storage server (on-device Postgres).
 
 ### In scope
 
 - Unauthorized data access or mutation on exposed deployments
-- `DATABASE_URL` exposure in client bundles or logs
+- `STORAGE_SECRET` / `DISPATCHER_GATE_SECRET` exposure in client bundles or logs
 - CORS misconfiguration on internet-facing deployments
 - SQL injection in data layer (parameterized queries required)
 
@@ -35,20 +35,20 @@ This project is a **self-hosted health data API** backed by on-device Postgres.
 |----------------|-------------|
 | Operator machine | Trusted — localhost dev |
 | Browser | Calls API via `NEXT_PUBLIC_API_URL`; no database credentials in browser |
-| Postgres | Server-only via `DATABASE_URL` |
+| Storage | Server-only via `STORAGE_URL` + `STORAGE_SECRET`, or the main gateway + `DISPATCHER_GATE_SECRET` |
 | Internet | **Not supported** without auth, HTTPS, and CORS hardening |
 
 ## Environment secrets
 
 | Variable | Exposure |
 |----------|----------|
-| `DATABASE_URL` | Server only — never in web `NEXT_PUBLIC_*` |
+| `STORAGE_SECRET`, `DISPATCHER_GATE_SECRET` | Server only — never in web `NEXT_PUBLIC_*` |
 | `PG_POOL_MAX` | Server only |
 | `PORT`, `NODE_ENV` | Server only |
 
 ## Best practices for operators
 
 1. Bind to `127.0.0.1` or firewall the port when running locally.
-2. Never commit `.env` or paste `DATABASE_URL` into issues or READMEs.
+2. Never commit `.env` or paste storage or gate secrets into issues or READMEs.
 3. Use least-privilege Postgres roles if you add multi-user auth later.
 4. Enable GitHub private vulnerability reporting on the public repo.

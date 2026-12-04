@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processDeleteFocusAreaById } from '../process-delete-focus-area-by-id';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const deleteFocusAreaHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/focus-areas/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -23,7 +23,7 @@ export const deleteFocusAreaHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    await processDeleteFocusAreaById(pool, id);
+    await processDeleteFocusAreaById(client, id);
     console.log('✅ DELETE /api/data/focus-areas/:id');
     console.log('📤 DELETE /api/data/focus-areas/:id');
     sendSuccess(res, null);

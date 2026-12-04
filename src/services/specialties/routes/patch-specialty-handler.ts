@@ -3,7 +3,7 @@ import { processUpdateSpecialtyById } from '../process-update-specialty-by-id';
 import type { UpdateSpecialtyInput } from '../../../model/specialty';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchSpecialtyHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/specialties/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -24,7 +24,7 @@ export const patchSpecialtyHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const updated = await processUpdateSpecialtyById(pool, id, req.body as UpdateSpecialtyInput);
+    const updated = await processUpdateSpecialtyById(client, id, req.body as UpdateSpecialtyInput);
     console.log('✅ PATCH /api/data/specialties/:id');
     console.log('📤 PATCH /api/data/specialties/:id');
     sendSuccess(res, updated);

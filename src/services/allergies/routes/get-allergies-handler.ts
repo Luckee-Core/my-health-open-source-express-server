@@ -1,17 +1,17 @@
 import type { Request, Response } from 'express';
 import { processListAllergies } from '../process-list-allergies';
-import { requirePgPool, sendHandlerError, sendSuccess } from '../../../utils/http';
+import { requireDataClient, sendHandlerError, sendSuccess } from '../../../utils/http';
 
 /**
  * Handles GET /api/data/allergies.
  */
 export const getAllergiesHandler = async (_req: Request, res: Response): Promise<void> => {
   console.log('📥 GET /api/data/allergies');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processListAllergies(pool);
+    const rows = await processListAllergies(client);
     console.log('✅ GET /api/data/allergies');
     console.log('📤 GET /api/data/allergies');
     sendSuccess(res, rows);

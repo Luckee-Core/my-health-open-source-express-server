@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateFocusArea } from '../process-create-focus-area';
 import type { CreateFocusAreaInput } from '../../../model/focus-area';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postFocusAreaHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/focus-areas');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateFocusAreaInput;
   if (!body?.name?.trim()) {
@@ -23,7 +23,7 @@ export const postFocusAreaHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    const created = await processCreateFocusArea(pool, body);
+    const created = await processCreateFocusArea(client, body);
     console.log('✅ POST /api/data/focus-areas');
     console.log('📤 POST /api/data/focus-areas');
     sendSuccess(res, created);

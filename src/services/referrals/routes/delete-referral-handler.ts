@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processDeleteReferral } from '../process-delete-referral';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -12,8 +12,8 @@ import {
  */
 export const deleteReferralHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/referrals/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -22,7 +22,7 @@ export const deleteReferralHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    await processDeleteReferral(pool, id);
+    await processDeleteReferral(client, id);
     console.log('✅ DELETE /api/data/referrals/:id');
     console.log('📤 DELETE /api/data/referrals/:id');
     sendSuccess(res, null);

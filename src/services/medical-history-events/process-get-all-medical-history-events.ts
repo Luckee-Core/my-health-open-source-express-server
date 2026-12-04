@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { getAllMedicalHistoryEvents } from '../../data/medical-history-events/get-all-medical-history-events';
 import type { MedicalHistoryEvent } from '../../model/medical-history-event';
 
@@ -6,5 +6,5 @@ import type { MedicalHistoryEvent } from '../../model/medical-history-event';
  * Loads all medical history events.
  */
 export const processGetAllMedicalHistoryEvents = async (
-  pool: Pool,
-): Promise<MedicalHistoryEvent[]> => getAllMedicalHistoryEvents(pool);
+  client: CanonicalDataClient,
+): Promise<MedicalHistoryEvent[]> => getAllMedicalHistoryEvents(client);

@@ -1,6 +1,6 @@
 # OSS quickstart (web + Express)
 
-Run the **My Health** pair locally: Postgres first, then Express API, then the Next.js dashboard.
+Run the **My Health** pair locally: storage (Postgres) first, then Express API, then the Next.js dashboard.
 
 | Repo | URL |
 |------|-----|
@@ -13,21 +13,17 @@ Governance pack: [mentorai-server `data/open-source/`](https://github.com/trouth
 
 ---
 
-## 1. Postgres database
+## 1. Storage + Postgres
 
-**Option A — Luckee Dev Hub (recommended):** Projects → My Health → **Setup database**. See [local-database-setup.md](https://github.com/trouthouse-tech/mentorai-server/blob/main/data/how-to/central-hub/local-database-setup.md).
-
-**Option B — Manual:** Follow [docs/how-to/local-postgres-mac.md](./how-to/local-postgres-mac.md):
+The schema and all SQL live in [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server). Postgres on a Mac: [docs/how-to/local-postgres-mac.md](./how-to/local-postgres-mac.md).
 
 ```bash
+git clone https://github.com/Luckee-Core/my-health-storage-express-server.git
+cd my-health-storage-express-server
 createdb my_health
-export DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/my_health"
-psql "$DATABASE_URL" -f migrations/001_hospitals_specialties_doctors_appointments.sql
-psql "$DATABASE_URL" -f migrations/002_focus_areas_daily_entries.sql
-psql "$DATABASE_URL" -f migrations/003_health_record.sql
+cp .env.example .env    # DATABASE_URL=…/my_health, STORAGE_DISPATCHER_SECRET=<any long random string>
+npm install && npm run db:apply-migrations && npm run dev   # http://127.0.0.1:3080
 ```
-
-Or apply all at once: `psql "$DATABASE_URL" -f migrations/setup.sql`
 
 ---
 
@@ -36,7 +32,7 @@ Or apply all at once: `psql "$DATABASE_URL" -f migrations/setup.sql`
 ```bash
 cd my-health-open-source-express-server
 cp .env.example .env
-# Set DATABASE_URL (server only — never NEXT_PUBLIC_*)
+# STORAGE_URL=http://127.0.0.1:3080, STORAGE_SECRET=<storage's STORAGE_DISPATCHER_SECRET> (server only — never NEXT_PUBLIC_*)
 
 npm install
 npm run dev
@@ -80,4 +76,4 @@ Open [http://localhost:3000](http://localhost:3000) → landing at `/`, dashboar
 
 See [`docs/oss/wire-contract.md`](./oss/wire-contract.md) for full env tables.
 
-**Never** put `DATABASE_URL` in `NEXT_PUBLIC_*`.
+**Never** put `STORAGE_SECRET` or `DISPATCHER_GATE_SECRET` in `NEXT_PUBLIC_*`.

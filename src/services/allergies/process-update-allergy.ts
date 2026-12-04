@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateAllergyById } from '../../data/allergies/update-allergy-by-id';
 import type { Allergy, UpdateAllergyInput } from '../../model/allergy';
 
@@ -6,9 +6,9 @@ import type { Allergy, UpdateAllergyInput } from '../../model/allergy';
  * Updates a Allergy by id.
  */
 export const processUpdateAllergy = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateAllergyInput,
 ): Promise<Allergy> => {
-  return updateAllergyById(pool, id, input);
+  return updateAllergyById(client, id, input);
 };

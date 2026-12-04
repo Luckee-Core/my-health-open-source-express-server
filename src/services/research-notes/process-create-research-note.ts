@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createResearchNote } from '../../data/research-notes/create-research-note';
 import type { CreateResearchNoteInput, ResearchNote } from '../../model/research-note';
 import {
@@ -20,7 +20,7 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Creates a research note after validating input and foreign keys.
  */
 export const processCreateResearchNote = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateResearchNoteInput,
 ): Promise<ResearchNote> => {
   const title = input.title?.trim() ?? '';
@@ -31,9 +31,9 @@ export const processCreateResearchNote = async (
     throw new Error('category is invalid');
   }
 
-  await assertOptionalHealthRecordFks(pool, { focus_area_id: input.focus_area_id });
+  await assertOptionalHealthRecordFks(client, { focus_area_id: input.focus_area_id });
 
-  return createResearchNote(pool, {
+  return createResearchNote(client, {
     title,
     category,
     source_url: optionalText(input.source_url),

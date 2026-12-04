@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processUpdateReferral } from '../process-update-referral';
 import type { UpdateReferralInput } from '../../../model/referral';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const patchReferralHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/referrals/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -23,7 +23,7 @@ export const patchReferralHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    const updated = await processUpdateReferral(pool, id, req.body as UpdateReferralInput);
+    const updated = await processUpdateReferral(client, id, req.body as UpdateReferralInput);
     console.log('✅ PATCH /api/data/referrals/:id');
     console.log('📤 PATCH /api/data/referrals/:id');
     sendSuccess(res, updated);

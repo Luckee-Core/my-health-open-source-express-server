@@ -20,7 +20,7 @@ Documented seam between the Next.js web app and the companion Express API.
 
 ### Router layout exception
 
-Entity HTTP routers live in `src/services/{entity}/`. Postgres CRUD lives in `src/data/{entity}/`. This differs from Lead Studio’s `src/data/{entity}/router.ts` pattern but matches this repo’s ADRs.
+Entity HTTP routers live in `src/services/{entity}/`. `src/data/{entity}/` holds same-name wrappers that call storage (`POST /api/storage/v1/invoke`); SQL lives in [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server). This differs from Lead Studio’s `src/data/{entity}/router.ts` pattern but matches this repo’s ADRs.
 
 ## 2. Environment variables
 
@@ -35,7 +35,7 @@ Entity HTTP routers live in `src/services/{entity}/`. Postgres CRUD lives in `sr
 | `NEXT_PUBLIC_DOCS_URL` | **Yes** | No | Override docs link on landing |
 | `NEXT_PUBLIC_THT_URL` | **Yes** | No | TroutHouseTech link on landing |
 
-**Rule:** Never put `DATABASE_URL` or other server secrets in `NEXT_PUBLIC_*`.
+**Rule:** Never put `STORAGE_SECRET`, `DISPATCHER_GATE_SECRET` or other server secrets in `NEXT_PUBLIC_*`.
 
 ### 2.2 Express (`my-health-open-source-express-server`)
 
@@ -43,8 +43,10 @@ Entity HTTP routers live in `src/services/{entity}/`. Postgres CRUD lives in `sr
 |----------|----------|---------|
 | `PORT` | No (default 3009) | Listen port |
 | `NODE_ENV` | No | `development` / `production` |
-| `DATABASE_URL` | **Yes** | Postgres connection string (server only) |
-| `PG_POOL_MAX` | No | Connection pool cap (default 10) |
+| `CANONICAL_DATA_ACCESS_MODE` | No | `direct` or `gateway` (default: gateway when its three vars are set) |
+| `STORAGE_URL`, `STORAGE_SECRET` | Direct mode | Storage origin + its `STORAGE_DISPATCHER_SECRET` (injected when the dispatcher spawns this API) |
+| `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_GATE_SECRET` | Gateway mode | Studio main gateway, `my-health`, gate client secret |
+| `CANONICAL_DATA_REQUEST_TIMEOUT_MS` | No | Storage call timeout (default 10000) |
 | `CORS_ORIGINS` | No | Future: comma-separated browser origins |
 
 ## 3. HTTP routing map
@@ -95,7 +97,7 @@ PDF bytes inside a zip are ignored in v1 (XML is source of truth). See ADR 011.
 
 Aggregator: `src/services/my-health-data-service/router.ts`.
 
-**Database:** Local Postgres via `DATABASE_URL` — apply `migrations/001…004` (or `setup.sql`). See [local-postgres-mac.md](../how-to/local-postgres-mac.md).
+**Database:** Postgres `my_health`, owned by [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server) (schema via its `npm run db:apply-migrations`; Studio setup in its `docs/STUDIO_SETUP.md`).
 
 ## 4. Setup verification
 
@@ -103,8 +105,7 @@ Aggregator: `src/services/my-health-data-service/router.ts`.
 
 ```bash
 cp .env.example .env
-# Fill DATABASE_URL (see docs/how-to/local-postgres-mac.md)
-# Apply migrations/*.sql in order with psql (001 → 004) or setup.sql
+# STORAGE_URL + STORAGE_SECRET (start my-health-storage-express-server first)
 npm install
 npm run dev
 curl http://localhost:3009/api/health

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateResearchNoteById } from '../../data/research-notes/update-research-note-by-id';
 import type { ResearchNote, UpdateResearchNoteInput } from '../../model/research-note';
 import {
@@ -20,7 +20,7 @@ const optionalId = (value: string | null | undefined): string | null => {
  * Updates a research note by id after validating input.
  */
 export const processUpdateResearchNoteById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateResearchNoteInput,
 ): Promise<ResearchNote> => {
@@ -47,7 +47,7 @@ export const processUpdateResearchNoteById = async (
     normalized.focus_area_id = optionalId(input.focus_area_id);
   }
 
-  await assertOptionalHealthRecordFks(pool, { focus_area_id: normalized.focus_area_id });
+  await assertOptionalHealthRecordFks(client, { focus_area_id: normalized.focus_area_id });
 
-  return updateResearchNoteById(pool, id, normalized);
+  return updateResearchNoteById(client, id, normalized);
 };

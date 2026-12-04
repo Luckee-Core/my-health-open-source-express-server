@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { getHealthImportById } from '../../../data/health-imports';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -15,8 +15,8 @@ export const getHealthImportByIdHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/health-imports/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -25,7 +25,7 @@ export const getHealthImportByIdHandler = async (
   }
 
   try {
-    const row = await getHealthImportById(pool, id);
+    const row = await getHealthImportById(client, id);
     if (!row) {
       sendClientError(res, 'health import not found');
       return;

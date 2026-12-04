@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import {
   createHealthImport,
   upsertHealthImportDraft,
@@ -23,13 +23,13 @@ export type PreviewHealthImportResult = {
  * Parses an uploaded Health Summary package and persists a preview + full draft.
  */
 export const processPreviewHealthImport = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: PreviewHealthImportInput,
 ): Promise<PreviewHealthImportResult> => {
   console.log(`🚀 processPreviewHealthImport: ${input.filename}`);
   const parsed = parseCcdaPackage(input.buffer);
 
-  const created = await createHealthImport(pool, {
+  const created = await createHealthImport(client, {
     filename: input.filename,
     content_sha256: parsed.contentSha256,
     status: 'previewed',
@@ -37,7 +37,7 @@ export const processPreviewHealthImport = async (
     summary_json: parsed.summary as unknown as Record<string, unknown>,
   });
 
-  await upsertHealthImportDraft(pool, created.id, parsed.fullDraft);
+  await upsertHealthImportDraft(client, created.id, parsed.fullDraft);
 
   console.log(`✅ processPreviewHealthImport: ${created.id}`);
   return {

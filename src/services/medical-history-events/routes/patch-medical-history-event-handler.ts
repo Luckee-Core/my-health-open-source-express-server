@@ -3,7 +3,7 @@ import { processUpdateMedicalHistoryEventById } from '../process-update-medical-
 import type { UpdateMedicalHistoryEventInput } from '../../../model/medical-history-event';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -17,8 +17,8 @@ export const patchMedicalHistoryEventHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 PATCH /api/data/medical-history-events/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -28,7 +28,7 @@ export const patchMedicalHistoryEventHandler = async (
 
   try {
     const updated = await processUpdateMedicalHistoryEventById(
-      pool,
+      client,
       id,
       req.body as UpdateMedicalHistoryEventInput,
     );

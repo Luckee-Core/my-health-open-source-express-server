@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processUpdateCondition } from '../process-update-condition';
 import type { UpdateConditionInput } from '../../../model/condition';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const patchConditionHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/conditions/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = String(req.params.id ?? '');
   if (!id) {
@@ -23,7 +23,7 @@ export const patchConditionHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const updated = await processUpdateCondition(pool, id, req.body as UpdateConditionInput);
+    const updated = await processUpdateCondition(client, id, req.body as UpdateConditionInput);
     console.log('✅ PATCH /api/data/conditions/:id');
     console.log('📤 PATCH /api/data/conditions/:id');
     sendSuccess(res, updated);

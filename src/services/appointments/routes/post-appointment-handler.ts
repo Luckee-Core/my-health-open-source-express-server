@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateAppointment } from '../process-create-appointment';
 import type { CreateAppointmentInput } from '../../../model/appointment';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postAppointmentHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/appointments');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateAppointmentInput;
   if (!body?.doctor_id?.trim()) {
@@ -27,7 +27,7 @@ export const postAppointmentHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    const created = await processCreateAppointment(pool, body);
+    const created = await processCreateAppointment(client, body);
     console.log('✅ POST /api/data/appointments');
     console.log('📤 POST /api/data/appointments');
     sendSuccess(res, created);

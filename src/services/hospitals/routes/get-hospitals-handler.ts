@@ -1,7 +1,7 @@
 import type { Request, Response } from 'express';
 import { processGetAllHospitals } from '../process-get-all-hospitals';
 import {
-  requirePgPool,
+  requireDataClient,
   sendHandlerError,
   sendSuccess,
 } from '../../../utils/http';
@@ -11,11 +11,11 @@ import {
  */
 export const getHospitalsHandler = async (_req: Request, res: Response): Promise<void> => {
   console.log('📥 GET /api/data/hospitals');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await processGetAllHospitals(pool);
+    const rows = await processGetAllHospitals(client);
     console.log('✅ GET /api/data/hospitals');
     console.log('📤 GET /api/data/hospitals');
     sendSuccess(res, rows);

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateConditionById } from '../../data/conditions/update-condition-by-id';
 import type { Condition, UpdateConditionInput } from '../../model/condition';
 
@@ -6,9 +6,9 @@ import type { Condition, UpdateConditionInput } from '../../model/condition';
  * Updates a Condition by id.
  */
 export const processUpdateCondition = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateConditionInput,
 ): Promise<Condition> => {
-  return updateConditionById(pool, id, input);
+  return updateConditionById(client, id, input);
 };

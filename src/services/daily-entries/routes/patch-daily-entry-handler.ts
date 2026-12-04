@@ -3,7 +3,7 @@ import { processUpdateDailyEntryById } from '../process-update-daily-entry-by-id
 import type { UpdateDailyEntryInput } from '../../../model/daily-entry';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchDailyEntryHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/daily-entries/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -24,7 +24,7 @@ export const patchDailyEntryHandler = async (req: Request, res: Response): Promi
   }
 
   try {
-    const updated = await processUpdateDailyEntryById(pool, id, req.body as UpdateDailyEntryInput);
+    const updated = await processUpdateDailyEntryById(client, id, req.body as UpdateDailyEntryInput);
     console.log('✅ PATCH /api/data/daily-entries/:id');
     console.log('📤 PATCH /api/data/daily-entries/:id');
     sendSuccess(res, updated);

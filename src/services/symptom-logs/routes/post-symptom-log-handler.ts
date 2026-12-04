@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateSymptomLog } from '../process-create-symptom-log';
 import type { CreateSymptomLogInput } from '../../../model/symptom-log';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postSymptomLogHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/symptom-logs');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateSymptomLogInput;
   if (!body?.name?.trim()) {
@@ -23,7 +23,7 @@ export const postSymptomLogHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const created = await processCreateSymptomLog(pool, body);
+    const created = await processCreateSymptomLog(client, body);
     console.log('✅ POST /api/data/symptom-logs');
     console.log('📤 POST /api/data/symptom-logs');
     sendSuccess(res, created);

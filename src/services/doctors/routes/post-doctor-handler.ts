@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateDoctor } from '../process-create-doctor';
 import type { CreateDoctorInput } from '../../../model/doctor';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postDoctorHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/doctors');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateDoctorInput;
   if (!body?.name?.trim()) {
@@ -31,7 +31,7 @@ export const postDoctorHandler = async (req: Request, res: Response): Promise<vo
   }
 
   try {
-    const created = await processCreateDoctor(pool, body);
+    const created = await processCreateDoctor(client, body);
     console.log('✅ POST /api/data/doctors');
     console.log('📤 POST /api/data/doctors');
     sendSuccess(res, created);

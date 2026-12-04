@@ -6,3 +6,4 @@ export { getHealthImportDraftJson } from './get-health-import-draft-json';
 export { markHealthImportCommitted } from './mark-health-import-committed';
 export { updateHealthImportById } from './update-health-import-by-id';
 export { upsertHealthImportDraft } from './upsert-health-import-draft';
+export { commitHealthImport } from './commit-health-import';

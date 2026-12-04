@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateInsuranceCoverage } from '../process-create-insurance-coverage';
 import type { CreateInsuranceCoverageInput } from '../../../model/insurance-coverage';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postInsuranceCoverageHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/insurance-coverages');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateInsuranceCoverageInput;
   if (!body?.payer_name || (typeof body.payer_name === 'string' && !body.payer_name.trim())) {
@@ -23,7 +23,7 @@ export const postInsuranceCoverageHandler = async (req: Request, res: Response):
   }
 
   try {
-    const created = await processCreateInsuranceCoverage(pool, body);
+    const created = await processCreateInsuranceCoverage(client, body);
     console.log('✅ POST /api/data/insurance-coverages');
     console.log('📤 POST /api/data/insurance-coverages');
     sendSuccess(res, created);

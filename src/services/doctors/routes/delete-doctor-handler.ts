@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processDeleteDoctorById } from '../process-delete-doctor-by-id';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const deleteDoctorHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 DELETE /api/data/doctors/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -23,7 +23,7 @@ export const deleteDoctorHandler = async (req: Request, res: Response): Promise<
   }
 
   try {
-    await processDeleteDoctorById(pool, id);
+    await processDeleteDoctorById(client, id);
     console.log('✅ DELETE /api/data/doctors/:id');
     console.log('📤 DELETE /api/data/doctors/:id');
     sendSuccess(res, null);

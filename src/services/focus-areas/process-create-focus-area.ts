@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createFocusArea } from '../../data/focus-areas/create-focus-area';
 import type { CreateFocusAreaInput, FocusArea } from '../../model/focus-area';
 import { isUniqueViolation } from '../../utils/postgres';
@@ -12,14 +12,14 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates a focus area after validating input.
  */
 export const processCreateFocusArea = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateFocusAreaInput,
 ): Promise<FocusArea> => {
   const name = input.name?.trim() ?? '';
   if (!name) throw new Error('name is required');
 
   try {
-    return await createFocusArea(pool, {
+    return await createFocusArea(client, {
       name,
       description: optionalText(input.description),
     });

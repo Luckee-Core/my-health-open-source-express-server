@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createMedication } from '../../data/medications/create-medication';
 import type { CreateMedicationInput, Medication } from '../../model/medication';
 
@@ -6,8 +6,8 @@ import type { CreateMedicationInput, Medication } from '../../model/medication';
  * Creates a Medication after light validation.
  */
 export const processCreateMedication = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateMedicationInput,
 ): Promise<Medication> => {
-  return createMedication(pool, input);
+  return createMedication(client, input);
 };

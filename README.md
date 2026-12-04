@@ -1,8 +1,8 @@
 # My Health Express Server
 
-**TL;DR:** Thin Express API for the [My Health](https://github.com/Luckee-Core/my-health-open-source) dashboard. On-device Postgres CRUD for nine entities. Managed pool at startup; consistent `{ success, data }` JSON.
+**TL;DR:** Thin Express API for the [My Health](https://github.com/Luckee-Core/my-health-open-source) dashboard. No database credentials: every read and write goes to [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server), which owns Postgres `my_health`. Consistent `{ success, data }` JSON.
 
-I split this out on purpose: the browser app should not hold database credentials, and I wanted entity HTTP separate from raw SQL. CRUD lives in `src/data/{table}/`; routers and handlers live in `src/services/{entity}/`.
+I split this out on purpose: the browser app should not hold database credentials, and I wanted entity HTTP separate from raw SQL. `src/data/{table}/` holds same-name wrappers around storage operations; routers and handlers live in `src/services/{entity}/`.
 
 **Companion web repo:** [my-health-open-source](https://github.com/Luckee-Core/my-health-open-source)
 
@@ -10,7 +10,7 @@ I split this out on purpose: the browser app should not hold database credential
 
 **Pair quickstart:** [docs/oss-quickstart.md](./docs/oss-quickstart.md)
 
-**Local Postgres setup:** [docs/how-to/local-postgres-mac.md](./docs/how-to/local-postgres-mac.md)
+**Storage (schema, migrations, CRUD):** [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server)
 
 ---
 
@@ -19,15 +19,16 @@ I split this out on purpose: the browser app should not hold database credential
 - TypeScript + Express 5
 - `/api/data` mounts for **nine** entities (full CRUD each)
 - Health at `/` and `/api/health`
-- Postgres via `getManagedPgPool()` — initialized once at boot, null → 500
-- SQL migrations in `migrations/` applied with `psql`
+- Storage client (`src/services/canonical-data-client/`) built once at boot; not configured → 500 with the missing env names
+- Direct mode (`STORAGE_URL`) or gateway mode (Studio main gateway, project `my-health`)
+- Health-import commit runs as one storage transaction (`commitHealthImport`, storage ADR 014)
 
 ---
 
 ## Prerequisites
 
 - Node.js 20+ (see `.nvmrc`)
-- Postgres on your machine (Homebrew Postgres recommended — see how-to doc)
+- A running [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server) (local, or on the Studio behind the main gateway)
 
 ---
 
@@ -41,24 +42,9 @@ cd my-health-open-source-express-server
 npm install
 ```
 
-### 2. Database
+### 2. Storage
 
-Follow [docs/how-to/local-postgres-mac.md](./docs/how-to/local-postgres-mac.md):
-
-```bash
-createdb my_health
-export DATABASE_URL="postgresql://$(whoami)@127.0.0.1:5432/my_health"
-psql "$DATABASE_URL" -f migrations/001_hospitals_specialties_doctors_appointments.sql
-psql "$DATABASE_URL" -f migrations/002_focus_areas_daily_entries.sql
-psql "$DATABASE_URL" -f migrations/003_health_record.sql
-psql "$DATABASE_URL" -f migrations/004_clinical_import_schema.sql
-```
-
-Or apply the full schema once:
-
-```bash
-psql "$DATABASE_URL" -f migrations/setup.sql
-```
+Run [my-health-storage-express-server](https://github.com/Luckee-Core/my-health-storage-express-server) first. It creates the schema (`npm run db:apply-migrations`) and listens on `127.0.0.1:3080`. Postgres setup on a Mac: [docs/how-to/local-postgres-mac.md](./docs/how-to/local-postgres-mac.md).
 
 ### 3. Environment
 
@@ -66,7 +52,7 @@ psql "$DATABASE_URL" -f migrations/setup.sql
 cp .env.example .env
 ```
 
-Set `DATABASE_URL` (server only — never in the web app's `NEXT_PUBLIC_*`).
+Direct mode: set `STORAGE_URL` and `STORAGE_SECRET` (storage's `STORAGE_DISPATCHER_SECRET`). Gateway mode: set `CANONICAL_DATA_ACCESS_MODE=gateway`, `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID=my-health` and `DISPATCHER_GATE_SECRET`. All server-only — never in the web app's `NEXT_PUBLIC_*`.
 
 ### 4. Run
 
@@ -86,7 +72,7 @@ curl -s http://localhost:3009/api-docs.json | head -c 200
 
 Human-readable API reference: start this server and open **http://localhost:3000/docs/api** in the web app.
 
-You should see JSON with `status: "ok"`. If `DATABASE_URL` is missing, data routes return 500 — fix `.env` first.
+You should see JSON with `status: "ok"`. If the storage settings are missing, data routes return 500 naming what to set — fix `.env` first.
 
 ---
 
@@ -129,8 +115,10 @@ Aggregator: `src/services/my-health-data-service/router.ts`.
 |----------|----------|---------|-------|
 | `PORT` | No | `3009` | Must match web `NEXT_PUBLIC_API_URL` |
 | `NODE_ENV` | No | `development` | |
-| `DATABASE_URL` | Yes | — | Server only — Postgres connection string |
-| `PG_POOL_MAX` | No | `10` | Connection pool cap |
+| `CANONICAL_DATA_ACCESS_MODE` | No | gateway when its 3 vars are set, else direct | `direct` or `gateway` |
+| `STORAGE_URL`, `STORAGE_SECRET` | Direct mode | — | Storage origin + its secret (injected when the dispatcher spawns this API) |
+| `MAIN_GATEWAY_URL`, `MAIN_GATEWAY_PROJECT_ID`, `DISPATCHER_GATE_SECRET` | Gateway mode | — | Studio main gateway, `my-health`, gate client secret |
+| `CANONICAL_DATA_REQUEST_TIMEOUT_MS` | No | `10000` | Storage call timeout |
 | `CORS_ORIGINS` | No | — | Not wired in v1; document before public deploy |
 
 Template: [.env.example](./.env.example)
@@ -142,25 +130,24 @@ Template: [.env.example](./.env.example)
 ```text
 my-health-open-source-express-server/
 ├── index.ts                          # Middleware, managed init, mounts
-├── migrations/                       # Schema SQL (apply with psql)
 ├── docs/
 │   ├── README.md
-│   ├── how-to/                       # Local Postgres setup
+│   ├── how-to/                       # Local Postgres setup (for the storage repo)
 │   └── oss/                          # Wire contract + governance links
 ├── src/
-│   ├── data/{entity}/                # Postgres CRUD only — one fn per file
+│   ├── data/{entity}/                # Storage invoke wrappers — one fn per file, same names as storage
 │   ├── services/
 │   │   ├── {entity}/                 # HTTP routers + handlers
 │   │   ├── my-health-data-service/   # /api/data aggregator
-│   │   ├── postgres/                 # Managed pg pool
+│   │   ├── canonical-data-client/    # Storage client (direct or gateway)
 │   │   ├── health/
 │   │   ├── middleware/
 │   │   └── server/
-│   └── utils/http/                   # sendSuccess, requirePgPool, etc.
+│   └── utils/http/                   # sendSuccess, requireDataClient, etc.
 └── .cursor/architecture/             # ADRs
 ```
 
-**Layout note:** Entity HTTP is in `src/services/`, not `src/data/*/router.ts` like Lead Studio. CRUD boundary is the same — SQL only in `src/data/`. Documented in the [wire contract](./docs/oss/wire-contract.md).
+**Layout note:** Entity HTTP is in `src/services/`, not `src/data/*/router.ts` like Lead Studio. SQL lives only in the storage repo; `src/data/` here only invokes it. Documented in the [wire contract](./docs/oss/wire-contract.md).
 
 ---
 
@@ -179,7 +166,7 @@ my-health-open-source-express-server/
 Built for **local or trusted-network** use in v1:
 
 - **No API authentication** on CRUD routes. Do not put this on the public internet without auth, HTTPS, and tight CORS.
-- **`DATABASE_URL`** never belongs in the Next.js bundle.
+- **`STORAGE_SECRET` / `DISPATCHER_GATE_SECRET`** never belong in the Next.js bundle.
 - **CORS** is permissive for local dev (`cors()` default). Tighten before production.
 
 Report issues: [SECURITY.md](./SECURITY.md)
@@ -188,7 +175,7 @@ Report issues: [SECURITY.md](./SECURITY.md)
 
 ## Key takeaways
 
-1. **Apply migrations `001` → `004`** (or `setup.sql`) before you wonder why health-record or import routes fail.
+1. **Start storage first** (schema via its `npm run db:apply-migrations`) before you wonder why data routes fail.
 2. **Port 3009** is the default everywhere — Express `PORT` and web `NEXT_PUBLIC_API_URL`.
 3. **Handlers stay thin** — validate, call data layer, return `{ success, error }`.
 4. **Pair changes with the web repo** when you add entities or rename paths.

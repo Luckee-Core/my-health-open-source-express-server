@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateMedicalHistoryEvent } from '../process-create-medical-history-event';
 import type { CreateMedicalHistoryEventInput } from '../../../model/medical-history-event';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -16,8 +16,8 @@ export const postMedicalHistoryEventHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 POST /api/data/medical-history-events');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateMedicalHistoryEventInput;
   if (!body?.event_date?.trim()) {
@@ -30,7 +30,7 @@ export const postMedicalHistoryEventHandler = async (
   }
 
   try {
-    const created = await processCreateMedicalHistoryEvent(pool, body);
+    const created = await processCreateMedicalHistoryEvent(client, body);
     console.log('✅ POST /api/data/medical-history-events');
     console.log('📤 POST /api/data/medical-history-events');
     sendSuccess(res, created);

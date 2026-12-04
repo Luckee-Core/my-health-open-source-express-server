@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateSpecialtyById } from '../../data/specialties/update-specialty-by-id';
 import type { Specialty, UpdateSpecialtyInput } from '../../model/specialty';
 
@@ -6,7 +6,7 @@ import type { Specialty, UpdateSpecialtyInput } from '../../model/specialty';
  * Updates a specialty by id after validating input.
  */
 export const processUpdateSpecialtyById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateSpecialtyInput,
 ): Promise<Specialty> => {
@@ -18,5 +18,5 @@ export const processUpdateSpecialtyById = async (
     normalized.name = name;
   }
 
-  return updateSpecialtyById(pool, id, normalized);
+  return updateSpecialtyById(client, id, normalized);
 };

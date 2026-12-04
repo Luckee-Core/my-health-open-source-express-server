@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateDailyEntry } from '../process-create-daily-entry';
 import type { CreateDailyEntryInput } from '../../../model/daily-entry';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postDailyEntryHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/daily-entries');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateDailyEntryInput;
   if (!body?.focus_area_id?.trim()) {
@@ -27,7 +27,7 @@ export const postDailyEntryHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const created = await processCreateDailyEntry(pool, body);
+    const created = await processCreateDailyEntry(client, body);
     console.log('✅ POST /api/data/daily-entries');
     console.log('📤 POST /api/data/daily-entries');
     sendSuccess(res, created);

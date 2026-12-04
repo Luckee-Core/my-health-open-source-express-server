@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createVitalSign } from '../../data/vital-signs/create-vital-sign';
 import type { CreateVitalSignInput, VitalSign } from '../../model/vital-sign';
 
@@ -6,8 +6,8 @@ import type { CreateVitalSignInput, VitalSign } from '../../model/vital-sign';
  * Creates a VitalSign after light validation.
  */
 export const processCreateVitalSign = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateVitalSignInput,
 ): Promise<VitalSign> => {
-  return createVitalSign(pool, input);
+  return createVitalSign(client, input);
 };

@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import { processCreateVitalSign } from '../process-create-vital-sign';
 import type { CreateVitalSignInput } from '../../../model/vital-sign';
 import {
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -13,8 +13,8 @@ import {
  */
 export const postVitalSignHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 POST /api/data/vital-signs');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const body = req.body as CreateVitalSignInput;
   if (!body?.recorded_at || (typeof body.recorded_at === 'string' && !body.recorded_at.trim())) {
@@ -31,7 +31,7 @@ export const postVitalSignHandler = async (req: Request, res: Response): Promise
   }
 
   try {
-    const created = await processCreateVitalSign(pool, body);
+    const created = await processCreateVitalSign(client, body);
     console.log('✅ POST /api/data/vital-signs');
     console.log('📤 POST /api/data/vital-signs');
     sendSuccess(res, created);

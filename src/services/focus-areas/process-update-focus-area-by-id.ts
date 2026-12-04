@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateFocusAreaById } from '../../data/focus-areas/update-focus-area-by-id';
 import type { FocusArea, UpdateFocusAreaInput } from '../../model/focus-area';
 import { isUniqueViolation } from '../../utils/postgres';
@@ -12,7 +12,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Updates a focus area by id after validating input.
  */
 export const processUpdateFocusAreaById = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateFocusAreaInput,
 ): Promise<FocusArea> => {
@@ -28,7 +28,7 @@ export const processUpdateFocusAreaById = async (
   }
 
   try {
-    return await updateFocusAreaById(pool, id, normalized);
+    return await updateFocusAreaById(client, id, normalized);
   } catch (error) {
     if (isUniqueViolation(error, 'idx_focus_areas_name_lower')) {
       throw new Error('A focus area with this name already exists');

@@ -1,14 +1,10 @@
-import type { Pool } from 'pg';
+import { invokeCanonicalDataOperation, type CanonicalDataClient } from '../../services/canonical-data-client';
 
 /**
  * Deletes a Condition by id.
  */
-export const deleteConditionById = async (pool: Pool, id: string): Promise<void> => {
-  console.log('💾 deleteConditionById');
-  try {
-    await pool.query('DELETE FROM conditions WHERE id = $1', [id]);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to delete Condition: ${message}`);
-  }
-};
+export const deleteConditionById = async (
+  client: CanonicalDataClient,
+  id: string,
+): Promise<void> =>
+  invokeCanonicalDataOperation<void>(client, 'deleteConditionById', [id]);

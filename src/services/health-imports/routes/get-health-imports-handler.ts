@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { getAllHealthImports } from '../../../data/health-imports';
-import { requirePgPool, sendHandlerError, sendSuccess } from '../../../utils/http';
+import { requireDataClient, sendHandlerError, sendSuccess } from '../../../utils/http';
 
 /**
  * Handles GET /api/data/health-imports.
@@ -10,11 +10,11 @@ export const getHealthImportsHandler = async (
   res: Response,
 ): Promise<void> => {
   console.log('📥 GET /api/data/health-imports');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   try {
-    const rows = await getAllHealthImports(pool);
+    const rows = await getAllHealthImports(client);
     console.log('✅ GET /api/data/health-imports');
     sendSuccess(res, rows);
   } catch (error) {

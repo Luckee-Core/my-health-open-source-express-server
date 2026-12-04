@@ -3,7 +3,7 @@ import { processUpdateFocusAreaById } from '../process-update-focus-area-by-id';
 import type { UpdateFocusAreaInput } from '../../../model/focus-area';
 import {
   parseRouteId,
-  requirePgPool,
+  requireDataClient,
   sendClientError,
   sendHandlerError,
   sendSuccess,
@@ -14,8 +14,8 @@ import {
  */
 export const patchFocusAreaHandler = async (req: Request, res: Response): Promise<void> => {
   console.log('📥 PATCH /api/data/focus-areas/:id');
-  const pool = requirePgPool(res);
-  if (!pool) return;
+  const client = requireDataClient(res);
+  if (!client) return;
 
   const id = parseRouteId(req.params.id);
   if (!id) {
@@ -24,7 +24,7 @@ export const patchFocusAreaHandler = async (req: Request, res: Response): Promis
   }
 
   try {
-    const updated = await processUpdateFocusAreaById(pool, id, req.body as UpdateFocusAreaInput);
+    const updated = await processUpdateFocusAreaById(client, id, req.body as UpdateFocusAreaInput);
     console.log('✅ PATCH /api/data/focus-areas/:id');
     console.log('📤 PATCH /api/data/focus-areas/:id');
     sendSuccess(res, updated);

@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { updateReferralById } from '../../data/referrals/update-referral-by-id';
 import type { Referral, UpdateReferralInput } from '../../model/referral';
 
@@ -6,9 +6,9 @@ import type { Referral, UpdateReferralInput } from '../../model/referral';
  * Updates a Referral by id.
  */
 export const processUpdateReferral = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   id: string,
   input: UpdateReferralInput,
 ): Promise<Referral> => {
-  return updateReferralById(pool, id, input);
+  return updateReferralById(client, id, input);
 };

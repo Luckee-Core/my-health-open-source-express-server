@@ -1,4 +1,4 @@
-import type { Pool } from 'pg';
+import type { CanonicalDataClient } from '../canonical-data-client';
 import { createAppointment } from '../../data/appointments/create-appointment';
 import type { Appointment, CreateAppointmentInput } from '../../model/appointment';
 import { assertDoctorExists, isAppointmentStatus, resolveCompletedAt } from '../../utils/appointments';
@@ -12,7 +12,7 @@ const optionalText = (value: string | null | undefined): string | null => {
  * Creates an appointment after validating input and foreign keys.
  */
 export const processCreateAppointment = async (
-  pool: Pool,
+  client: CanonicalDataClient,
   input: CreateAppointmentInput,
 ): Promise<Appointment> => {
   if (!input.doctor_id?.trim()) throw new Error('doctor_id is required');
@@ -26,9 +26,9 @@ export const processCreateAppointment = async (
     throw new Error('status must be scheduled, completed, or cancelled');
   }
 
-  await assertDoctorExists(pool, input.doctor_id);
+  await assertDoctorExists(client, input.doctor_id);
 
-  return createAppointment(pool, {
+  return createAppointment(client, {
     doctor_id: input.doctor_id,
     scheduled_at: scheduledAt.toISOString(),
     status,
